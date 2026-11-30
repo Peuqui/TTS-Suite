@@ -15,9 +15,9 @@ Where the table gives the units a gender (German), a 1 before a unit or amount b
 form: "1 h" -> "eine Stunde", "1 kg" -> "ein Kilogramm". The case comes from the word right before the
 number, a preposition that always takes it ("mit 1 Stunde" -> "mit einer Stunde", "für 1 €" -> "für
 einen Euro"); otherwise the nominative stays ("er läuft ein Kilometer": the accusative after a verb
-would need the sentence understood). One table per language in ``speech_forms.json``; a
-language without a table is left as it is. SSOT for every engine: no engine container expands
-anything itself.
+would need the sentence understood). One table per language in ``splitting/speech_forms.json`` (the
+sentence cutting reads its abbreviations and months from it); a language without a table is left as
+it is. SSOT for every engine: no engine container expands anything itself.
 
 A unit counts only right after a number, so "m", "h" or the English "in" stay words elsewhere. A unit
 of a single letter needs a space after the number ("5 m", not "5m"): "90s" is a decade and "$5m"
@@ -26,14 +26,12 @@ five million. A space inside a key ("z. B.", "sq ft") also matches a no-break or
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
 from functools import cache
-from pathlib import Path
 from typing import Any
 
-from .constants import SPEECH_FORMS_FILE_NAME
+from .splitting.vocabulary import speech_form_tables
 
 _NUMBER = r"\d+(?:[.,]\d+)*"  # as written: "1.000", "12,5", "1,234.50"
 _NUMBER_START = r"(?<![\w.,:])"  # not the tail of a word, of another number or of a time ("14:30 h")
@@ -55,29 +53,6 @@ _OPERATORS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"&(?!\w+;)"), "and"),
     (re.compile("×"), "times"),
 )
-
-
-@cache
-def _tables() -> dict[str, dict[str, Any]]:
-    tables: dict[str, dict[str, Any]] = json.loads(
-        (Path(__file__).parent / SPEECH_FORMS_FILE_NAME).read_text(encoding="utf-8")
-    )
-    return tables
-
-
-def abbreviations_of_all_languages() -> frozenset[str]:
-    """The abbreviations the tables expand, lowercased: the splitter must not end a sentence in them."""
-    return frozenset(abbreviation.lower() for table in _tables().values() for abbreviation in table["abbreviations"])
-
-
-def month_words_of_all_languages() -> frozenset[str]:
-    """The month names and their abbreviations (without period) of all tables, lowercased: after a number
-    and a period they are no sentence start ("am 30. November"), so the splitter must not end a sentence there."""
-    return frozenset(
-        word.lower()
-        for table in _tables().values()
-        for word in (*table["months"], *table["month_abbreviations"])
-    )
 
 
 def _alternation(keys: Any) -> str:
@@ -116,7 +91,7 @@ class _Compiled:
 
 @cache
 def _compiled(language: str) -> _Compiled | None:
-    table = _tables().get(language)
+    table = speech_form_tables().get(language)
     if table is None:
         return None
     currencies = _alternation(table["currencies"])

@@ -10,7 +10,6 @@ import pytest
 
 from tts_suite.api import UnknownEngine
 from tts_suite.engines import (
-    SPEECH_UNITS,
     TTS_ENGINES,
     DeactivatedEngine,
     TTSEngine,
@@ -24,6 +23,7 @@ from tts_suite.engines import (
     require_engine,
     voice_names,
 )
+from tts_suite.splitting.vocabulary import SPEECH_UNITS
 
 LANGUAGES = ("de", "en")
 EXPECTED_ORDER = [

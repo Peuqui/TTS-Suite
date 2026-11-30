@@ -130,7 +130,7 @@ DASHSCOPE_MAPPING_FILE_NAME = "dashscope_audio3_voices.json"
 #: Voice enrollment uploads a reference WAV; generous timeout.
 DASHSCOPE_ENROLL_TIMEOUT_S = 90
 
-# ── Speaking (escalation, text cutting, stream) ─────────────────────
+# ── Speaking (escalation, stream) ───────────────────────────────────
 
 #: A segment that takes longer than this many seconds is followed by a keep-alive marker (a segment
 #: without audio) every interval until it is there (the client's connection may time out on a quiet
@@ -163,74 +163,8 @@ HEADROOM_MIB_DEFAULT = 512
 SPEED_DEFAULT = 1.0
 PITCH_DEFAULT = 1.0
 
-#: Sentences with fewer words are joined with the next one (the engines hallucinate on very short sentences).
-#: Source: ``TTS_MIN_SENTENCE_WORDS``.
-TTS_MIN_SENTENCE_WORDS = 3
-
-#: How many sentences of a reading (unit "sentence") are released as soon as they are complete; every
-#: later sentence waits until the NEXT one is complete or the text ends (safer sentence ends, and a
-#: very short closing sentence can still be joined to its predecessor). The first sentence decides the
-#: time to the first sound, so it goes at once. Fallback steps if that proves too weak (too many wrongly
-#: cut sentences, too short pieces sounding bad), see docs/DESIGN-DECISIONS.de.md: 2 = the second sentence
-#: goes at once as well (less look-ahead); 0 = even the first waits for the second (safest detection, costs
-#: one sentence's generation time before the first sound: ~2.5-3.5 s at 10 tokens/s, ~0.5 s at 50).
-SENTENCES_RELEASED_IMMEDIATELY = 1
-
-#: A sentence end is only final when this many characters follow it: the end detection looks ahead
-#: (URL context 10 characters, closing quotes), so a cutter that sees a text in pieces must wait for them.
-SENTENCE_LOOKAHEAD_CHARS = 10
-
-#: Characters that close a quotation or parenthesis right after a sentence end and belong to that sentence.
-SENTENCE_CLOSERS = "\"')»”’」』）"
-
-#: Sentence ends of the scripts without spaces between sentences (Chinese, Japanese): they end a sentence
-#: wherever they stand, no abbreviation or number check and no space after them.
-SENTENCE_ENDS_ALWAYS = "!?！？。"
-
-#: Words that end with a period but not a sentence (lowercase). Source: ``ABBREVIATIONS_DE`` / ``_EN``.
-ABBREVIATIONS_DE = frozenset({
-    "z.b.", "z. b.", "d.h.", "d. h.", "u.a.", "u. a.", "o.ä.", "o. ä.",
-    "bzw.", "ca.", "etc.", "evtl.", "ggf.", "inkl.", "max.", "min.",
-    "nr.", "s.", "str.", "tel.", "usw.", "vgl.", "vs.", "z.t.",
-    "dr.", "prof.", "hr.", "fr.", "ing.", "dipl.",  # titles
-    "jan.", "feb.", "mär.", "apr.", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dez.",  # months
-    "mo.", "di.", "mi.", "do.", "sa.", "so.",  # days ("fr." is among the titles)
-})
-ABBREVIATIONS_EN = frozenset({
-    "e.g.", "i.e.", "etc.", "vs.", "mr.", "mrs.", "ms.", "dr.", "prof.",
-    "inc.", "ltd.", "corp.", "co.", "jr.", "sr.",
-    "jan.", "feb.", "mar.", "apr.", "jun.", "jul.", "aug.", "sep.", "oct.", "nov.", "dec.",
-    "mon.", "tue.", "wed.", "thu.", "fri.", "sat.", "sun.",
-    "no.", "vol.", "ch.", "pg.", "pp.", "fig.", "approx.", "dept.",
-})
-ABBREVIATIONS_FR = frozenset({
-    "m.", "mme.", "mlle.", "dr.", "pr.", "mm.", "cf.", "env.", "etc.", "p.ex.", "c.-à-d.", "n°.", "vol.", "chap.",
-    "janv.", "févr.", "avr.", "juil.", "sept.", "oct.", "nov.", "déc.",
-})
-ABBREVIATIONS_ES = frozenset({
-    "sr.", "sra.", "srta.", "dr.", "dra.", "prof.", "etc.", "p.ej.", "ud.", "uds.", "aprox.", "núm.", "pág.", "vol.", "cap.",
-    "ene.", "feb.", "abr.", "ago.", "sep.", "sept.", "oct.", "nov.", "dic.",
-})
-ABBREVIATIONS_IT = frozenset({
-    "sig.", "sig.ra", "dott.", "prof.", "ing.", "avv.", "ecc.", "es.", "cfr.", "pag.", "vol.", "cap.", "n.", "ca.",
-    "gen.", "feb.", "mar.", "apr.", "mag.", "giu.", "lug.", "ago.", "set.", "ott.", "nov.", "dic.",
-})
-ABBREVIATIONS_PT = frozenset({
-    "sr.", "sra.", "srta.", "dr.", "dra.", "prof.", "etc.", "ex.", "pág.", "vol.", "cap.", "aprox.", "n.º",
-    "jan.", "fev.", "abr.", "ago.", "set.", "out.", "nov.", "dez.",
-})
-ABBREVIATIONS_RU = frozenset({
-    "т.е.", "т. е.", "т.д.", "т. д.", "т.п.", "т. п.", "т.к.", "т. к.", "и т.д.", "и др.", "и пр.", "см.", "стр.", "рис.", "г.", "гг.", "ул.", "д.", "тел.", "им.", "проф.", "акад.",
-})
-ABBREVIATIONS = (
-    ABBREVIATIONS_DE | ABBREVIATIONS_EN | ABBREVIATIONS_FR | ABBREVIATIONS_ES | ABBREVIATIONS_IT | ABBREVIATIONS_PT
-    | ABBREVIATIONS_RU
-)
-
 #: Texts the suite speaks itself (voice-change announcements, hints), in every language it speaks, next to the modules.
 I18N_FILE_NAME = "i18n.json"
-#: Units, amounts, symbols and abbreviations and how they are spoken, per language (speech_forms.py).
-SPEECH_FORMS_FILE_NAME = "speech_forms.json"
 
 # ── Text cleaning ───────────────────────────────────────────────────
 

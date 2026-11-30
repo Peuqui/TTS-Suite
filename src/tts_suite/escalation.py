@@ -50,9 +50,10 @@ from .api import (
 )
 from .cleaning import TextCleaner
 from .constants import HOST_ADDRESS_PATTERN, HOST_SSH_USER_PATTERN, PITCH_DEFAULT, RUN_TTL_S, SPEED_DEFAULT
-from .engines.base import SPEECH_UNITS, DeactivatedEngine, TTSEngine, TTSFailure
+from .engines.base import DeactivatedEngine, TTSEngine, TTSFailure
 from .engines.registry import get_engine, is_deactivated
 from .i18n import translate
+from .splitting.vocabulary import SPEECH_UNITS
 from .synthesis import synthesize
 
 logger = logging.getLogger(__name__)

@@ -18,11 +18,9 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 from .constants import HEADROOM_MIB_DEFAULT, SSH_PORT_DEFAULT
+from .splitting.vocabulary import Unit
 
 # ── Vocabulary ──────────────────────────────────────────────────────
-
-Unit = Literal["sentence", "paragraph", "whole"]
-"""How much text an engine takes at once. The client cuts the text by it."""
 
 GpuMode = Literal["auto", "list"]
 EntryStatus = Literal["running", "stopped", "starting", "unreachable"]

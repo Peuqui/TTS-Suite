@@ -107,7 +107,7 @@ that crash the tokenizer, punctuation against hallucinations) stays in the conta
 ("$19.99" → "19 dollars 99", "€0.50" → "50 cents"), minus, ranges with a dash ("5–10" →
 "5 to 10"), §, common abbreviations ("e.g." → "for example") and German decimals digit by
 digit ("3,14" → "3 Komma 1 4"). SSOT is one table per language
-(`src/tts_suite/speech_forms.json`, German and English, metric and imperial), the logic
+(`src/tts_suite/splitting/speech_forms.json`, German and English, metric and imperial), the logic
 `speech_forms.py`; before, part of it lived only in the XTTS container and Qwen3-TTS got
 nothing. A unit counts only right after a number, one of a single letter only with a space
 ("90s", "5m users" stay). An abbreviation the table expands ends no sentence, and neither
@@ -151,6 +151,16 @@ bad), there are two steps, in this order:
 The number of sentences held back should therefore stay a constant, not a hard-wired
 special case in the code. Two- and one-word sentences are the borderline case in both
 steps: whether the engines speak very short pieces well will show in operation.
+
+## One sentence cutting for every program (2026-11-30)
+
+AIfred kept its own copy of the sentence detection for the browser's own voice (it must read when this
+service is down), and the two had already drifted apart ("30. November" ended a sentence there). Decision:
+the suite's cutting is the one source. It is the self-contained folder `src/tts_suite/splitting/` (standard
+library plus the speech forms table, which holds the abbreviations and month names it needs; the text
+cleaning reads the same table from there), and `scripts/sync_splitting.py` copies it whole into the programs.
+Such a program holds a generated copy, like the shared pieces of the user interface, so the public AIfred
+needs no local path to the suite.
 
 ## Pauses between paragraphs
 

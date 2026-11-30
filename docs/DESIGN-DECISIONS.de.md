@@ -115,7 +115,7 @@ Satzzeichen gegen Halluzinationen) bleibt im Container.
 („13,50 €“ → „13 Euro 50“, „0,35 €“ → „35 Cent“), Minus, Bereiche mit Gedankenstrich
 („5–10“ → „5 bis 10“), §, gängige Abkürzungen („z. B.“ → „zum Beispiel“) und deutsche
 Nachkommastellen ziffernweise („3,14“ → „3 Komma 1 4“). SSOT ist eine Tabelle je Sprache
-(`src/tts_suite/speech_forms.json`, deutsch und englisch, metrisch und imperial), die Logik
+(`src/tts_suite/splitting/speech_forms.json`, deutsch und englisch, metrisch und imperial), die Logik
 `speech_forms.py`; vorher lebte ein Teil davon nur im XTTS-Container, Qwen3-TTS bekam nichts.
 Eine Einheit zählt nur direkt nach einer Zahl, eine aus einem Buchstaben nur mit Leerzeichen
 („90s“, „5m Nutzer“ bleiben). Was die Tabelle als Abkürzung erweitert, beendet keinen Satz;
@@ -157,6 +157,16 @@ klingen schlecht), gibt es zwei Stufen, in dieser Reihenfolge:
 Die Anzahl der Sätze, die zurückgehalten werden, soll deshalb eine Konstante bleiben, kein
 fest verdrahteter Sonderfall im Code. Zwei- und Einwort-Sätze sind bei beiden Stufen der
 Grenzfall: Ob die Engines sehr kurze Stücke gut sprechen, zeigt der Betrieb.
+
+## Eine Satzerkennung für alle Programme (30.11.2026)
+
+AIfred hielt für die Browser-Stimme (sie muss auch lesen, wenn dieser Dienst aus ist) eine eigene Kopie der
+Satzerkennung, und beide waren schon auseinandergelaufen („30. November“ beendete dort einen Satz). Entscheidung:
+die Erkennung der Suite ist die eine Quelle. Sie ist der in sich geschlossene Ordner `src/tts_suite/splitting/`
+(Standardbibliothek und die Sprechformen-Tabelle, die die nötigen Abkürzungen und Monatsnamen enthält; die
+Textbereinigung liest dieselbe Tabelle von dort), und `scripts/sync_splitting.py` kopiert ihn ganz in die
+Programme. Ein solches Programm hält eine erzeugte Kopie, wie bei den gemeinsamen Teilen der Oberfläche, damit das
+öffentliche AIfred keinen lokalen Pfad zur Suite braucht.
 
 ## Pausen zwischen Absätzen
 

@@ -9,9 +9,13 @@ from pathlib import Path
 import pytest
 
 from tts_suite.cleaning import TextCleaner
-from tts_suite.constants import SPEECH_FORMS_FILE_NAME
-from tts_suite.speech_forms import SpeechForms, abbreviations_of_all_languages, month_words_of_all_languages
+from tts_suite.speech_forms import SpeechForms
 from tts_suite.splitting import PROTECTED_ABBREVIATIONS, split_text
+from tts_suite.splitting.vocabulary import (
+    SPEECH_FORMS_FILE_NAME,
+    abbreviations_of_all_languages,
+    month_words_of_all_languages,
+)
 
 DE = SpeechForms("de")
 EN = SpeechForms("en")
@@ -179,7 +183,7 @@ def test_the_table_has_no_duplicate_keys_and_complete_forms() -> None:
         assert len(keys) == len(set(keys)), [key for key in keys if keys.count(key) > 1]
         return dict(pairs)
 
-    path = Path(__file__).parents[1] / "src" / "tts_suite" / SPEECH_FORMS_FILE_NAME
+    path = Path(__file__).parents[1] / "src" / "tts_suite" / "splitting" / SPEECH_FORMS_FILE_NAME
     tables = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
     for language, table in tables.items():
         genders = "one" in table  # [singular, plural, gender]; currencies also the gender of the minor unit

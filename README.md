@@ -69,6 +69,12 @@ the colours and the size are CSS variables a program sets). It is the one source
 (next to the dictation button's source): `python3 ../STT-Suite/scripts/sync_ui.py` writes the copies for the programs in
 `../STT-Suite/scripts/ui-consumers.json`, `--check` shows where a copy is out of date.
 
+The sentence cutting (`split_text`, `UnitCutter`) is the one source for every program that reads aloud without this
+service as well (AIfred, with the browser's own voice). It is the folder `src/tts_suite/splitting/`: standard library
+only, plus the speech forms table next to it (the cutting needs its abbreviations and month names). The folder is
+copied whole into the programs by `python3 scripts/sync_splitting.py` (the programs are listed in the script; the repos
+sit next to each other); `--check` shows where a copy differs. Nothing in that folder may import the rest of the suite.
+
 A client on this machine (loopback) speaks and asks (every `GET`) without a token; a command that changes
 something (`POST /config`, starting and stopping containers, uploading voices) always needs it
 (`X-TTS-Suite-Token: <token>`). A client on another machine needs it for everything. The service listens

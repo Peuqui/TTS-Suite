@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from concurrent.futures import Executor
 from functools import partial
 from pathlib import Path
-from typing import Any, Literal, Self, get_args
+from typing import Any, Literal, Self
 
 from ..api import FailureReason, SuiteError, Unit
 from ..constants import (
@@ -46,11 +46,6 @@ from ..docker_ctl import (
 )
 
 logger = logging.getLogger(__name__)
-
-#: Units of speech: how much text goes to the engine at once. ``sentence`` = streaming sentence by
-#: sentence (earliest first speech), ``paragraph`` = paragraph by paragraph (often better stress),
-#: ``whole`` = everything at once (best quality, the first speech comes after the whole generation).
-SPEECH_UNITS: tuple[str, ...] = get_args(Unit)
 
 LOCALHOST = "localhost"
 

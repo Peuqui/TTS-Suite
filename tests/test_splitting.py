@@ -7,6 +7,7 @@ import pytest
 
 from tts_suite.api import Unit
 from tts_suite.splitting import CutUnit, UnitCutter, split_text
+from tts_suite.splitting.vocabulary import SPEECH_UNITS, is_unit
 
 UNITS: tuple[Unit, ...] = ("sentence", "paragraph", "whole")
 
@@ -386,3 +387,8 @@ def test_the_suite_speaks_all_ten_languages() -> None:
     for language in supported_languages():
         assert translate("tts_switch_engine", language, target="X")
         assert "3" in translate("tts_hint_list", language, items="3")
+
+
+def test_is_unit_narrows_a_value_from_outside() -> None:
+    assert all(is_unit(unit) for unit in SPEECH_UNITS)
+    assert not is_unit("word") and not is_unit(None)

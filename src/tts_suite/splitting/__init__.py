@@ -22,17 +22,18 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .api import Unit
-from .constants import (
+from .vocabulary import (
     ABBREVIATIONS,
     SENTENCE_CLOSERS,
     SENTENCE_ENDS_ALWAYS,
     SENTENCE_LOOKAHEAD_CHARS,
     SENTENCES_RELEASED_IMMEDIATELY,
+    SPEECH_UNITS,
     TTS_MIN_SENTENCE_WORDS,
+    Unit,
+    abbreviations_of_all_languages,
+    month_words_of_all_languages,
 )
-from .engines.base import SPEECH_UNITS
-from .speech_forms import abbreviations_of_all_languages, month_words_of_all_languages
 
 SENTENCE_PUNCTUATION = ".!?！？。"
 #: A sentence that ends like this needs no period added when a line break ends it.

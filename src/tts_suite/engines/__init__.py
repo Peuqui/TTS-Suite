@@ -13,7 +13,6 @@ instead of branching on the engine key — adding an engine is a new folder, not
 """
 
 from .base import (
-    SPEECH_UNITS,
     DeactivatedEngine,
     TTSEngine,
     TTSFailure,
@@ -34,7 +33,6 @@ from .registry import (
 )
 
 __all__ = [
-    "SPEECH_UNITS",
     "TTS_ENGINES",
     "DeactivatedEngine",
     "TTSEngine",

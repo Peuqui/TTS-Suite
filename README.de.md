@@ -71,6 +71,12 @@ Verteilt wird sie vom einen Sync-Skript beider Suiten, das in der STT-Suite lieg
 `python3 ../STT-Suite/scripts/sync_ui.py` schreibt die Kopien für die Programme aus `../STT-Suite/scripts/ui-consumers.json`,
 `--check` zeigt, wo eine Kopie veraltet ist.
 
+Die Satzerkennung (`split_text`, `UnitCutter`) ist die eine Quelle auch für Programme, die ohne diesen Dienst vorlesen
+(AIfred mit der Browser-Stimme). Sie ist der Ordner `src/tts_suite/splitting/`: nur Standardbibliothek, dazu die
+Sprechformen-Tabelle daneben (die Erkennung braucht deren Abkürzungen und Monatsnamen). `python3 scripts/sync_splitting.py`
+kopiert den ganzen Ordner in die Programme (sie stehen im Skript; die Repos liegen nebeneinander), `--check` zeigt,
+wo eine Kopie abweicht. Nichts in diesem Ordner darf den Rest der Suite importieren.
+
 Ein Aufrufer auf diesem Rechner (Loopback) spricht und fragt (jedes `GET`) ohne Token; ein Befehl, der etwas
 ändert (`POST /config`, Container starten und stoppen, Stimmen hochladen), braucht es immer
 (`X-TTS-Suite-Token: <Token>`). Ein Aufrufer auf einem anderen Rechner braucht es für alles. Über Loopback

@@ -28,7 +28,7 @@ from .api import (
     UnsupportedLanguage,
 )
 from .constants import KEEPALIVE_SEC, RUN_TTL_S, SYNTHESIS_THREADS
-from .engines.base import SPEECH_UNITS, TTSEngine
+from .engines.base import TTSEngine
 from .engines.registry import TTS_ENGINES
 from .escalation import (
     EngineLauncher,
@@ -41,6 +41,7 @@ from .escalation import (
     entry_label,
 )
 from .i18n import supported_languages
+from .splitting.vocabulary import SPEECH_UNITS
 from .stream import Stream
 
 
