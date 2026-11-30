@@ -10,7 +10,7 @@ import pytest
 
 from tts_suite.cleaning import TextCleaner
 from tts_suite.constants import SPEECH_FORMS_FILE_NAME
-from tts_suite.speech_forms import SpeechForms, abbreviations_of_all_languages
+from tts_suite.speech_forms import SpeechForms, abbreviations_of_all_languages, month_words_of_all_languages
 from tts_suite.splitting import PROTECTED_ABBREVIATIONS, split_text
 
 DE = SpeechForms("de")
@@ -163,6 +163,11 @@ def test_an_abbreviation_of_several_parts_reaches_the_cleaner_whole() -> None:
 
 def test_every_abbreviation_the_tables_expand_is_protected_by_the_splitter() -> None:
     assert abbreviations_of_all_languages() <= PROTECTED_ABBREVIATIONS
+
+
+def test_the_months_of_the_tables_and_their_abbreviations_are_known_to_the_splitter() -> None:
+    words = month_words_of_all_languages()
+    assert {"november", "märz", "march", "nov", "sept", "okt", "dec"} <= words
 
 
 # ---- the table ---------------------------------------------------------------------------------

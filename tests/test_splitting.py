@@ -20,6 +20,7 @@ TEXTS = [
     "Der Preis liegt bei 3.5 Euro und das ist gut. Danke schön für alles.\r\n\r\nNeuer Absatz mit Worten.",
     "Erster Satz mit vielen Worten.\n\n\nZweiter Satz mit vielen Worten. Dritter Satz ebenfalls hier.\n \nVierter Absatz mit Worten dazu.",
     "\n\nAbsatz mit Anfang nach Leerzeile.\n\n",
+    "Es ist Montag, der 30. November 2026, und zwar 17:36 Uhr. Am 1. Jan. 2027 geht es los. Es waren 12. Dann kam der Rest.",
 ]
 
 
@@ -93,6 +94,60 @@ def test_pieces_anywhere_give_the_units_of_the_whole_text(text: str, unit: Unit)
             units += cutter.feed(text[position:position + step])
             position += step
         assert units + cutter.flush() == expected, f"seed {seed}"
+
+
+def test_a_period_after_a_number_before_a_month_is_no_sentence_end() -> None:
+    text = "Es ist Montag, der 30. November 2026, und zwar 17:36 Uhr."
+    assert split_texts(text, "sentence") == [text]
+
+
+@pytest.mark.parametrize("month", ["November", "november", "Nov", "Nov.", "März", "Mär.", "Sept.", "Sep", "Jan.", "Dezember"])
+def test_german_months_in_full_and_abbreviated_follow_a_number_without_ending_the_sentence(month: str) -> None:
+    text = f"Der Termin ist am 15. {month} 2027 in Berlin. Danach geht es weiter."
+    assert split_texts(text, "sentence") == [f"Der Termin ist am 15. {month} 2027 in Berlin.", "Danach geht es weiter."]
+
+
+def test_an_abbreviated_month_with_a_year_stays_in_its_sentence() -> None:
+    assert split_texts("Am 1. Jan. 2027 geht es los. Dann weiter mit dem Rest.", "sentence") == [
+        "Am 1. Jan. 2027 geht es los.", "Dann weiter mit dem Rest.",
+    ]
+
+
+def test_english_month_after_a_number_is_no_sentence_end_but_a_month_before_it_does_not_matter() -> None:
+    assert split_texts("It is the 30. November. Then we leave for home.", "sentence") == [
+        "It is the 30. November.", "Then we leave for home.",
+    ]
+    assert split_texts("We leave on November 30. Then we are at home again.", "sentence") == [
+        "We leave on November 30.", "Then we are at home again.",
+    ]
+
+
+def test_a_real_sentence_end_after_a_number_stays_one() -> None:
+    assert split_texts("Es waren in der Halle 12. Dann kam der Rest der Gruppe.", "sentence") == [
+        "Es waren in der Halle 12.", "Dann kam der Rest der Gruppe.",
+    ]
+
+
+def test_a_period_after_a_number_waits_in_the_stream_for_the_month() -> None:
+    cutter = TextCutter("sentence")
+    assert cutter.feed("Es ist Montag, der 30.") == []
+    assert cutter.feed(" November 2026, und zwar 17:36 Uhr.") == []  # the end of the sentence is not certain yet
+    assert cutter.feed(" Und weiter geht es") == ["Es ist Montag, der 30. November 2026, und zwar 17:36 Uhr."]
+    assert cutter.flush() == ["Und weiter geht es."]
+
+
+def test_a_month_word_arriving_in_pieces_is_not_taken_for_another_word() -> None:
+    cutter = TextCutter("sentence")
+    pieces = ("Wir treffen uns am 30.", " Nov", "ember", " 2026 vor dem Haus. Dann", " geht es nun los.")
+    assert [cutter.feed(piece) for piece in pieces] == [[], [], [], [], ["Wir treffen uns am 30. November 2026 vor dem Haus."]]
+    assert cutter.flush() == ["Dann geht es nun los."]
+
+
+def test_a_word_that_only_begins_with_a_month_after_a_number_is_no_month_and_ends_the_sentence() -> None:
+    # "Novemberwetter" is no month: a month counts as a whole word only, so the period ends the sentence
+    assert split_texts("Es waren dort 30. Novemberwetter herrschte überall im Land.", "sentence") == [
+        "Es waren dort 30.", "Novemberwetter herrschte überall im Land.",
+    ]
 
 
 def test_a_sentence_is_released_when_its_end_is_certain() -> None:

@@ -134,7 +134,10 @@ Versionsnummern, die Ordnungszahl nach einem Datum („am 12.“ als „zwölfte
 ## Vorausschau bei der Satz-Einheit
 
 Ein Satz gilt als beendet, wenn mehr als 10 Zeichen darauf folgen oder der Text zu Ende
-ist (schützt vor Abkürzungen, Dezimalzahlen, URLs und Anführungszeichen).
+ist (schützt vor Abkürzungen, Dezimalzahlen, URLs und Anführungszeichen); seit einem Monatsnamen
+nach Zahl und Punkt („am 30. November“, kein Satzende) sind es 11: das nächste Wort muss ganz da
+sein (Monatsnamen und -abkürzungen stehen in `speech_forms.json`, der Splitter leitet die
+Vorausschau vom längsten ab). Nur Monate: „Es waren 12. Dann kam …“ endet weiter nach „12.“.
 
 **Entscheidung: Der erste Satz geht sofort, ab dem zweiten gibt die Suite einen Satz erst
 frei, wenn der nächste da ist.** Beim ersten Satz zählt die Zeit bis zum ersten Ton. Danach

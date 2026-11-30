@@ -822,6 +822,7 @@
       "November",
       "Dezember"
     ],
+    "month_abbreviations": ["Jan", "Feb", "Mär", "Mrz", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Okt", "Nov", "Dez"],
     "date_format": "{day}. {month} {year}",
     "fractions": {
       "1/2": "ein halb",
@@ -1429,6 +1430,7 @@
       "November",
       "December"
     ],
+    "month_abbreviations": ["Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"],
     "date_format": "{month} {day}, {year}",
     "fractions": {
       "1/2": "one half",

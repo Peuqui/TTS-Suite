@@ -126,7 +126,11 @@ versions, ordinals after a date ("am 12." as "zwölften").
 ## Look-ahead for the sentence unit
 
 A sentence counts as finished when more than 10 characters follow it or the text has ended
-(protects against abbreviations, decimal numbers, URLs and quotation marks).
+(protects against abbreviations, decimal numbers, URLs and quotation marks); 11 since a month
+name after a number and a period ("am 30. November") is no sentence end: the next word must
+be there whole (the month names and abbreviations are in `speech_forms.json`, the splitter
+derives the look-ahead from the longest). Only months: "Es waren 12. Dann kam ..." still ends
+after "12.".
 
 **Decision: the first sentence goes at once; from the second on, the suite releases a
 sentence only when the next one has arrived.** For the first sentence the time to the first

@@ -32,7 +32,7 @@ from .constants import (
     TTS_MIN_SENTENCE_WORDS,
 )
 from .engines.base import SPEECH_UNITS
-from .speech_forms import abbreviations_of_all_languages
+from .speech_forms import abbreviations_of_all_languages, month_words_of_all_languages
 
 SENTENCE_PUNCTUATION = ".!?！？。"
 #: A sentence that ends like this needs no period added when a line break ends it.
@@ -54,6 +54,17 @@ _INNER_PERIODS = tuple(
     for offset, char in enumerate(abbreviation[:-1])
     if char == "."
 )
+
+
+#: A month name or its abbreviation after "number." is no sentence start ("am 30. November"). A bare
+#: "number. Capitalized word" can be one ("Es waren 12. Dann kam der Rest."), so only months are listed.
+MONTH_WORDS = month_words_of_all_languages()
+#: The word after the period; it must be a month as a WHOLE ("Novemberwetter" is an ordinary word).
+_WORD_AFTER_PERIOD = re.compile(r"[^\W\d_]+")
+#: How many characters must follow a period before its sentence end is final: the decision looks at the
+#: next word, and a month is known only when its last letter and one more character are there
+#: (a space, the longest month name, the character after it).
+LOOKAHEAD_CHARS = max(SENTENCE_LOOKAHEAD_CHARS, 1 + max(map(len, MONTH_WORDS)) + 1)
 
 
 @dataclass(frozen=True)
@@ -114,6 +125,14 @@ def _inside_abbreviation(text: str, i: int) -> bool:
     return False
 
 
+def _number_before_month(text: str, i: int) -> bool:
+    """Whether the period at ``text[i]`` follows a number and a month name follows it ("30. November")."""
+    if i == 0 or not text[i - 1].isdigit():
+        return False
+    word = _WORD_AFTER_PERIOD.match(text, i + 2)
+    return word is not None and word.group().lower() in MONTH_WORDS
+
+
 def _period_ends_sentence(text: str, i: int) -> bool:
     """Whether the period at ``text[i]`` ends a sentence (not an abbreviation, decimal number, URL part)."""
     before = text[max(0, i - 10):i + 1].lower()
@@ -131,7 +150,9 @@ def _period_ends_sentence(text: str, i: int) -> bool:
     if not after:
         return True  # end of text
     if after[0] in " \n\t":
-        return (len(after) > 1 and after[1].isupper()) or len(after) == 1
+        if len(after) > 1 and after[1].isupper():
+            return not _number_before_month(text, i)
+        return len(after) == 1
     return after[0] in SENTENCE_CLOSERS
 
 
@@ -225,7 +246,7 @@ class UnitCutter:
 
     ``feed(piece)`` returns the units that became complete, ``flush()`` the rest once the
     text has ended. A unit is released only when it is complete: a sentence when its end is
-    certain (:data:`SENTENCE_LOOKAHEAD_CHARS` characters follow it, or the text ended), a
+    certain (:data:`LOOKAHEAD_CHARS` characters follow it, or the text ended), a
     paragraph at its blank line, the whole text only at ``flush``.
 
     Look-ahead of the unit "sentence": the first ``immediate_sentences`` sentences are released
@@ -310,7 +331,7 @@ class UnitCutter:
             if rest:
                 sentences.append(CutUnit(rest, rest_opens_paragraph))
         else:
-            certain = [e for e in found if len(text) - e.index > SENTENCE_LOOKAHEAD_CHARS]
+            certain = [e for e in found if len(text) - e.index > LOOKAHEAD_CHARS]
             if certain:
                 self._start = certain[-1].next_start
             sentences = [CutUnit(extraction.sentence, extraction.paragraph_start) for extraction in certain]

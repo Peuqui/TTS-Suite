@@ -70,6 +70,16 @@ def abbreviations_of_all_languages() -> frozenset[str]:
     return frozenset(abbreviation.lower() for table in _tables().values() for abbreviation in table["abbreviations"])
 
 
+def month_words_of_all_languages() -> frozenset[str]:
+    """The month names and their abbreviations (without period) of all tables, lowercased: after a number
+    and a period they are no sentence start ("am 30. November"), so the splitter must not end a sentence there."""
+    return frozenset(
+        word.lower()
+        for table in _tables().values()
+        for word in (*table["months"], *table["month_abbreviations"])
+    )
+
+
 def _alternation(keys: Any) -> str:
     """One regex alternative per key, the longest first (so "km/h" wins over "km")."""
     def pattern(key: str) -> str:
