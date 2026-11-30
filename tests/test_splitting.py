@@ -22,6 +22,7 @@ TEXTS = [
     "Erster Satz mit vielen Worten.\n\n\nZweiter Satz mit vielen Worten. Dritter Satz ebenfalls hier.\n \nVierter Absatz mit Worten dazu.",
     "\n\nAbsatz mit Anfang nach Leerzeile.\n\n",
     "Es ist Montag, der 30. November 2026, und zwar 17:36 Uhr. Am 1. Jan. 2027 geht es los. Es waren 12. Dann kam der Rest.",
+    "Er belegte den 3. Platz im Rennen heute. Wir haben Brot, Käse usw. Dann ging es heim, und das ist so. Dann Schluss hier.",
 ]
 
 
@@ -392,3 +393,61 @@ def test_the_suite_speaks_all_ten_languages() -> None:
 def test_is_unit_narrows_a_value_from_outside() -> None:
     assert all(is_unit(unit) for unit in SPEECH_UNITS)
     assert not is_unit("word") and not is_unit(None)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Das ist einfach so. Dann gehen wir nach Hause.", ["Das ist einfach so.", "Dann gehen wir nach Hause."]),
+    ("Ich weiß es. Dann gehen wir nach Hause.", ["Ich weiß es.", "Dann gehen wir nach Hause."]),
+    ("Wir haben Brot, Käse, Wurst usw. Dann gehen wir heim.", ["Wir haben Brot, Käse, Wurst usw.", "Dann gehen wir heim."]),
+    ("We bought bread, cheese, ham etc. Then we went home.", ["We bought bread, cheese, ham etc.", "Then we went home."]),
+    ("I said no. Then he left the room quickly.", ["I said no.", "Then he left the room quickly."]),
+    ("Yes, I really do. Then we can start.", ["Yes, I really do.", "Then we can start."]),
+])
+def test_an_abbreviation_that_is_a_word_or_closes_a_list_ends_the_sentence_before_a_capital(
+    text: str, expected: list[str],
+) -> None:
+    assert split_texts(text, "sentence") == expected
+
+
+@pytest.mark.parametrize("text", [
+    "Es gab Brot usw. und dazu viel Käse für alle Gäste.",  # lowercase continues the sentence
+    "Das ist so. dann gehen wir nach Hause und schlafen.",
+    "Fragen Sie Dr. Müller bitte jetzt noch einmal und sofort.",
+    "Das steht in Nr. Fünf der Liste und ist wichtig genug.",
+    "Wir nehmen z. B. Äpfel, Birnen u. a. Früchte mit nach Hause.",
+    "Die Firma ist ggf. Eigentümer des Hauses und zahlt die Steuern.",
+])
+def test_the_other_abbreviations_still_end_no_sentence(text: str) -> None:
+    assert len(split_texts(text, "sentence")) == 1
+
+
+def test_a_sentence_final_abbreviation_waits_in_the_stream_for_the_next_word() -> None:
+    cutter = TextCutter("sentence")
+    pieces = ("Wir haben Brot, Käse usw.", " Dann", " gehen wir nach Hause und schlafen. Gute", " Nacht euch allen zusammen.")
+    assert [cutter.feed(piece) for piece in pieces] == [[], [], ["Wir haben Brot, Käse usw."], []]
+    assert cutter.flush() == ["Dann gehen wir nach Hause und schlafen.", "Gute Nacht euch allen zusammen."]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Er belegte den 3. Platz im Rennen heute.", ["Er belegte den 3. Platz im Rennen heute."]),
+    ("Sie kam am 3. Tag nach Hause zurück und schlief.", ["Sie kam am 3. Tag nach Hause zurück und schlief."]),
+    ("Das war zum 1. Mal der Fall in diesem Jahr.", ["Das war zum 1. Mal der Fall in diesem Jahr."]),
+    ("Wir haben dem 2. Sieger gratuliert und Blumen gebracht.", ["Wir haben dem 2. Sieger gratuliert und Blumen gebracht."]),
+    # no marker in front: the period ends the sentence
+    ("Er wurde 3. Dann kam der Zweite ins Ziel.", ["Er wurde 3.", "Dann kam der Zweite ins Ziel."]),
+    ("Er wurde Dritter, sie wurde 3. Dann kam Frau Meier.", ["Er wurde Dritter, sie wurde 3.", "Dann kam Frau Meier."]),
+    ("In der Halle sind es 12. Dann kam der Rest der Gruppe.", ["In der Halle sind es 12.", "Dann kam der Rest der Gruppe."]),
+    # the marker belongs to the word, not to the end of another one
+    ("Alles in allem hatten wir Glück beim Sieden 3. Dann ging es heim.", ["Alles in allem hatten wir Glück beim Sieden 3.", "Dann ging es heim."]),
+    # English writes no ordinal period
+    ("She finished 3. Then the others came in behind her.", ["She finished 3.", "Then the others came in behind her."]),
+])
+def test_an_ordinal_after_an_article_or_preposition_is_no_sentence_end(text: str, expected: list[str]) -> None:
+    assert split_texts(text, "sentence") == expected
+
+
+def test_an_ordinal_before_a_noun_in_the_stream_is_not_cut() -> None:
+    cutter = TextCutter("sentence")
+    pieces = ("Er belegte den 3.", " Platz im Rennen heute", " und ging dann nach Hause. Das war es.")
+    assert [cutter.feed(piece) for piece in pieces] == [[], [], ["Er belegte den 3. Platz im Rennen heute und ging dann nach Hause."]]
+    assert cutter.flush() == ["Das war es."]

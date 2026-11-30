@@ -92,6 +92,26 @@ ABBREVIATIONS = (
     | ABBREVIATIONS_RU
 )
 
+#: Abbreviations (lowercase) that are at the same time ordinary words or end a sentence nearly every time: a
+#: period after them followed by a capitalized word ends the sentence ("Das ist so. Dann ...", "Käse usw. Dann ...").
+#: A false cut is worse than a sentence that is too long, so only these, each for its reason:
+#: "usw." / "etc." close a list and are practically never followed by a word that continues the sentence;
+#: German "so." and "es." and English "no." / "do." / "so." are ordinary words ("Ich weiß es.", "Yes, I do.") that
+#: the abbreviation lists (Sonntag, esempio, number, Donnerstag) would otherwise swallow. Not listed on purpose:
+#: "z. B.", "u. a.", "bzw.", "ggf.", "Dr.", "Nr.", "ca.", "max.", "min." (a word of the sentence follows) and the
+#: other days and months ("Mo. Abend", "Nov. Dann" cannot be told from a continuation).
+SENTENCE_FINAL_ABBREVIATIONS_DE = frozenset({"usw.", "etc.", "so.", "es."})
+SENTENCE_FINAL_ABBREVIATIONS_EN = frozenset({"etc.", "no.", "do.", "so."})
+SENTENCE_FINAL_ABBREVIATIONS = SENTENCE_FINAL_ABBREVIATIONS_DE | SENTENCE_FINAL_ABBREVIATIONS_EN
+
+#: Words (lowercase) that stand right before an ordinal number in German ("den 3. Platz", "am 3. Tag", "zum 1. Mal"):
+#: the period after the number is the ordinal's, no sentence end, even before a capitalized word. English writes
+#: no ordinal period, so it has no list; a sentence that is not cut here is only longer, never cut wrongly.
+ORDINAL_MARKERS_DE = frozenset({
+    "der", "die", "das", "den", "dem", "des", "am", "im", "zum", "zur", "vom", "beim",
+})
+ORDINAL_MARKERS = ORDINAL_MARKERS_DE
+
 #: Units, amounts, symbols and abbreviations and how they are spoken, per language (``speech_forms.py``).
 SPEECH_FORMS_FILE_NAME = "speech_forms.json"
 
