@@ -28,16 +28,16 @@ def is_unit(value: object) -> TypeGuard[Unit]:
     before it goes where a ``Unit`` is typed."""
     return value in SPEECH_UNITS
 
+
 #: Sentences with fewer words are joined with the next one (the engines hallucinate on very short sentences).
-#: Source: ``TTS_MIN_SENTENCE_WORDS``.
 TTS_MIN_SENTENCE_WORDS = 3
 
 #: How many sentences of a reading (unit "sentence") are released as soon as they are complete; every
 #: later sentence waits until the NEXT one is complete or the text ends (safer sentence ends, and a
 #: very short closing sentence can still be joined to its predecessor). The first sentence decides the
 #: time to the first sound, so it goes at once. Fallback steps if that proves too weak (too many wrongly
-#: cut sentences, too short pieces sounding bad), see the TTS-Suite's docs/DESIGN-DECISIONS.de.md: 2 = the second sentence
-#: goes at once as well (less look-ahead); 0 = even the first waits for the second (safest detection, costs
+#: cut sentences, too short pieces sounding bad), see the TTS-Suite's docs/DESIGN-DECISIONS.de.md: 2 = the
+#: second sentence goes at once as well (less look-ahead); 0 = even the first waits for the second (safest detection, costs
 #: one sentence's generation time before the first sound: ~2.5-3.5 s at 10 tokens/s, ~0.5 s at 50).
 SENTENCES_RELEASED_IMMEDIATELY = 1
 
@@ -52,7 +52,7 @@ SENTENCE_CLOSERS = "\"')»”’」』）"
 #: wherever they stand, no abbreviation or number check and no space after them.
 SENTENCE_ENDS_ALWAYS = "!?！？。"
 
-#: Words that end with a period but not a sentence (lowercase). Source: ``ABBREVIATIONS_DE`` / ``_EN``.
+#: Words that end with a period but not a sentence (lowercase).
 ABBREVIATIONS_DE = frozenset({
     "z.b.", "z. b.", "d.h.", "d. h.", "u.a.", "u. a.", "o.ä.", "o. ä.",
     "bzw.", "ca.", "etc.", "evtl.", "ggf.", "inkl.", "max.", "min.",
