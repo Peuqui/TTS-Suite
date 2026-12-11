@@ -64,7 +64,7 @@ _device = None  # "cuda" once the model is loaded
 # Docker restart policy "unless-stopped" brings it back on next request
 # Set to 0 to disable auto-shutdown
 KEEP_ALIVE_MINUTES = int(os.environ.get("XTTS_KEEP_ALIVE", "5"))
-_last_request_time = None  # Timestamp of last TTS request (watchdog reads this)
+_last_request_time = None  # time.monotonic() of the last TTS request (watchdog reads this)
 _active_requests = 0  # Counter for in-flight requests
 
 # Modell-Lock: XTTS' GPT-Backbone teilt KV-Cache, Sampling-State und Attention-
@@ -1200,7 +1200,7 @@ def _idle_watchdog_loop():
             continue
         if _active_requests > 0:
             continue
-        idle = time.time() - _last_request_time
+        idle = time.monotonic() - _last_request_time
         if idle < KEEP_ALIVE_MINUTES * 60:
             continue
         if _synthesizer is None:
@@ -1218,7 +1218,7 @@ def _idle_remaining_s() -> float | None:
         return None
     if _active_requests > 0:
         return KEEP_ALIVE_MINUTES * 60.0
-    return max(0.0, KEEP_ALIVE_MINUTES * 60 - (time.time() - _last_request_time))
+    return max(0.0, KEEP_ALIVE_MINUTES * 60 - (time.monotonic() - _last_request_time))
 
 
 def _reset_restart_timer():
@@ -1227,7 +1227,7 @@ def _reset_restart_timer():
     import time
     if KEEP_ALIVE_MINUTES <= 0:
         return  # Auto-shutdown disabled
-    _last_request_time = time.time()
+    _last_request_time = time.monotonic()
 
 
 def _char_inventory(s: str) -> dict:
@@ -1683,7 +1683,7 @@ if EAGER_LOAD:
 if KEEP_ALIVE_MINUTES > 0:
     import threading as _wd_threading
     import time as _wd_time
-    _last_request_time = _wd_time.time()
+    _last_request_time = _wd_time.monotonic()
     _wd_threading.Thread(
         target=_idle_watchdog_loop,
         name="idle-watchdog",

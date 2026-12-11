@@ -93,7 +93,7 @@ _device = None
 CLONE_MODE_XVECTOR = "x_vector"
 CLONE_MODE_TRANSCRIPT = "with_transcript"
 _clone_prompts: dict[str, dict[str, object]] = {}
-_last_request_time = time.time()
+_last_request_time = time.monotonic()
 _active_requests = 0
 _load_lock = threading.Lock()
 # True once the model is loaded AND (if WARMUP) a dummy inference has
@@ -159,14 +159,14 @@ def _load_model():
         attn = ATTN_IMPL
 
         logger.info(f"Loading {MODEL_NAME} → device={_device} dtype={dtype} attn={attn}")
-        t0 = time.time()
+        t0 = time.monotonic()
         _model = Qwen3TTSModel.from_pretrained(
             MODEL_NAME,
             device_map=_device,
             dtype=dtype,
             attn_implementation=attn,
         )
-        logger.info(f"Model loaded in {time.time() - t0:.1f}s")
+        logger.info(f"Model loaded in {time.monotonic() - t0:.1f}s")
 
         # Try to extract sample rate from the model bundle; fall back to 24 kHz
         _sample_rate = getattr(_model, "sample_rate", None) or 24000
@@ -192,7 +192,7 @@ def _warmup_inference() -> None:
     # giving us the most realistic VRAM high-water mark; fall back to x-vector.
     voice_modes = _clone_prompts[speaker]
     prompt = voice_modes.get(CLONE_MODE_TRANSCRIPT) or voice_modes[CLONE_MODE_XVECTOR]
-    t0 = time.time()
+    t0 = time.monotonic()
     try:
         _model.generate_voice_clone(
             text=_WARMUP_TEXT,
@@ -204,9 +204,9 @@ def _warmup_inference() -> None:
         return
     if torch.cuda.is_available() and _device and _device.startswith("cuda"):
         peak = torch.cuda.max_memory_allocated() / (1024 ** 3)
-        logger.info(f"Warmup done in {time.time() - t0:.1f}s · peak VRAM {peak:.2f} GB")
+        logger.info(f"Warmup done in {time.monotonic() - t0:.1f}s · peak VRAM {peak:.2f} GB")
     else:
-        logger.info(f"Warmup done in {time.time() - t0:.1f}s")
+        logger.info(f"Warmup done in {time.monotonic() - t0:.1f}s")
 
 
 def _warm_clone_prompts() -> None:
@@ -255,7 +255,7 @@ def _warm_clone_prompts() -> None:
 
 def _touch():
     global _last_request_time
-    _last_request_time = time.time()
+    _last_request_time = time.monotonic()
 
 
 def _idle_remaining_s() -> float | None:
@@ -265,7 +265,7 @@ def _idle_remaining_s() -> float | None:
         return None
     if _active_requests > 0:
         return KEEP_ALIVE_MINUTES * 60.0
-    return max(0.0, KEEP_ALIVE_MINUTES * 60 - (time.time() - _last_request_time))
+    return max(0.0, KEEP_ALIVE_MINUTES * 60 - (time.monotonic() - _last_request_time))
 
 
 # ── Auto-shutdown thread ─────────────────────────────────────────────────────
@@ -277,7 +277,7 @@ def _idle_watcher():
         time.sleep(60)
         if _active_requests > 0:
             continue
-        idle = time.time() - _last_request_time
+        idle = time.monotonic() - _last_request_time
         if idle > timeout_s:
             logger.info(f"Idle for {idle / 60:.1f} min — shutting down")
             # SIGTERM the gunicorn master (our parent), not ourselves:
@@ -333,7 +333,7 @@ def status():
         "sample_rate": _sample_rate,
         "voices": sorted(_clone_prompts.keys()),
         "supported_languages": SUPPORTED_LANGUAGES,
-        "last_request_age_s": time.time() - _last_request_time,
+        "last_request_age_s": time.monotonic() - _last_request_time,
         "active_requests": _active_requests,
     })
 
@@ -514,14 +514,14 @@ def tts():
 
     _active_requests += 1
     try:
-        t0 = time.time()
+        t0 = time.monotonic()
         wavs, sr = _model.generate_voice_clone(
             text=text,
             language=language,
             voice_clone_prompt=prompt,
             **gen_kwargs,
         )
-        gen_s = time.time() - t0
+        gen_s = time.monotonic() - t0
         wav = wavs[0]
         kw_log = " ".join(f"{k}={v}" for k, v in gen_kwargs.items())
         logger.info(
