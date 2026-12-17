@@ -10,7 +10,9 @@ import { voicesView } from './voices.js'
 // The page: four views behind tabs, the token for the commands that change something, the language and
 // the colours. Light or dark follows the system until one is chosen.
 // Before any view draws: they name this machine by it (`host: null` in the catalog and the entries).
-setMachineName((await service.health()).machine)
+const health = await service.health()
+setMachineName(health.machine)
+document.getElementById('version').textContent = `v${health.version}`
 const message = document.getElementById('message')
 // A message fades after a few seconds (an error stays longer) and goes at a tap.
 let hideTimer

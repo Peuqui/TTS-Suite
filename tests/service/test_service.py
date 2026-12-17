@@ -10,6 +10,7 @@ import pytest
 from service_fakes import FakeStream, FakeSuite, audio, default_config
 from starlette.testclient import TestClient, WebSocketDisconnect
 
+from tts_suite import __version__
 from tts_suite.api import (
     AUTO,
     AudioSegment,
@@ -64,7 +65,7 @@ def test_health_and_the_lists_ask_for_nothing_on_this_machine(tmp_path: Path) ->
 def test_health_names_the_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("tts_suite.service.app.socket.gethostname", lambda: "Testrechner")
     client, _, _ = build(tmp_path)
-    assert client.get("/health").json() == {"status": "ok", "machine": "Testrechner"}
+    assert client.get("/health").json() == {"status": "ok", "machine": "Testrechner", "version": __version__}
 
 
 def test_the_engine_of_the_voices_goes_to_the_suite(tmp_path: Path) -> None:

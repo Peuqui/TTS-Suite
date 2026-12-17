@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response, Streamin
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
+from .. import __version__
 from ..api import SpeakRequest, SuiteError, TTSSuite
 from ..burn_in import BURN_IN_ROUNDS
 from .auth import Access
@@ -154,7 +155,7 @@ def create_app(suite: TTSSuite, access: Access, store: ConfigStore, max_text_cha
     @app.get("/health")
     async def health() -> dict[str, str]:
         # `machine`: the name this machine goes by, which the pages show for "this machine" (the same field in every suite)
-        return {"status": "ok", "machine": socket.gethostname()}
+        return {"status": "ok", "machine": socket.gethostname(), "version": __version__}
 
     @app.get("/engines")
     async def engines(request: Request) -> Any:

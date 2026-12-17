@@ -11,6 +11,7 @@ from pathlib import Path
 
 import uvicorn
 
+from .. import __version__
 from ..api import SuiteConfig
 from ..constants import DEFAULT_VOICES_DIR
 from ..suite import create_suite
@@ -34,6 +35,7 @@ def config_dir() -> Path:
 
 def parser() -> argparse.ArgumentParser:
     main = argparse.ArgumentParser(prog="tts-suite", description="The TTS-Suite service.")
+    main.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = main.add_subparsers(dest="command", required=True)
     serve = commands.add_parser("serve", help="start the service")
     # TTS_SUITE_HOST (env file of the unit): listen beyond loopback, e.g. 0.0.0.0 for a machine whose
@@ -53,6 +55,7 @@ def serve(arguments: argparse.Namespace) -> None:
     # What the suite does is in the log (which engine speaks with which voice, speed and pitch), at INFO.
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("tts_suite").setLevel(logging.INFO)
+    logging.getLogger(__name__).info("TTS-Suite %s", __version__)
     store = ConfigStore(arguments.config)
     config = store.load() or SuiteConfig(voices_dir=arguments.voices_dir)
     try:
