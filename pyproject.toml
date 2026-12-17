@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tts-suite"
-version = "0.1.0"
+version = "1.0.0"
 description = "Text-to-speech as a service: engines in containers, an escalation list, one HTTP interface"
 readme = "README.md"
 requires-python = ">=3.12"
